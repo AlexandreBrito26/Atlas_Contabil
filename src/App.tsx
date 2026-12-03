@@ -8,6 +8,8 @@ import { Painel } from './tabs/Painel'
 import { Reforma } from './tabs/Reforma'
 import { Planos } from './tabs/Planos'
 import { Novidades } from './tabs/Novidades'
+import { Perfil } from './tabs/Perfil'
+import { Avatar } from './lib/Avatar'
 import { PLANOS } from './lib/plano'
 import { VERSAO_ATUAL } from './lib/changelog'
 
@@ -19,8 +21,9 @@ const TABS = [
   { id: 'reforma', nome: 'IBS / CBS' },
   { id: 'planos', nome: 'Planos' },
   { id: 'novidades', nome: 'Novidades' },
+  { id: 'perfil', nome: 'Perfil' },
 ] as const
-const SEM_NOVA_ABA = ['painel', 'planos', 'novidades']
+const SEM_NOVA_ABA = ['painel', 'planos', 'novidades', 'perfil']
 type Tab = (typeof TABS)[number]['id']
 
 const lerTab = (): Tab => {
@@ -30,7 +33,7 @@ const lerTab = (): Tab => {
 
 /** Troca de aba sem recarregar: o endereço muda (#/dp, #/fiscal…), então dá para abrir cada módulo numa aba do navegador. */
 function Shell() {
-  const { dados, competencia, setCompetencia, plano } = useStore()
+  const { dados, competencia, setCompetencia, plano, perfil, salvando } = useStore()
   const [tab, setTab] = useState<Tab>(lerTab)
 
   useEffect(() => {
@@ -44,16 +47,18 @@ function Shell() {
     <div className="app">
       <header className="top">
         <div className="brand">
-          <span className="logo">A</span>
+          <a className="logo" href={perfil.hubUrl} target="_blank" rel="noopener noreferrer" title="Voltar ao hub Altus">A</a>
           <div><b>Altus Contábil</b><small>{dados.empresa.razao} · {REGIME_LABEL[dados.empresa.regime]}</small></div>
         </div>
         <div className="top-right">
+        <span className={`save ${salvando ? 'on' : ''}`} aria-live="polite">{salvando ? 'Salvando…' : 'Salvo'}</span>
         <a href="#/planos" className={`plan-pill ${plano}`}>{PLANOS[plano].nome}</a>
         <a href="#/novidades" className="ver">v{VERSAO_ATUAL}</a>
         <label className="comp">
           <span>Competência</span>
           <input type="month" value={competencia} onChange={(e) => e.target.value && setCompetencia(e.target.value)} />
         </label>
+        <a href="#/perfil" className="me" title="Perfil"><Avatar perfil={perfil} size={34} /><span>{perfil.nome.split(' ')[0] || 'Perfil'}</span></a>
         </div>
       </header>
 
@@ -74,6 +79,7 @@ function Shell() {
         {tab === 'reforma' && <Reforma />}
         {tab === 'planos' && <Planos />}
         {tab === 'novidades' && <Novidades />}
+        {tab === 'perfil' && <Perfil />}
       </main>
 
       <footer>Altus Contábil v{VERSAO_ATUAL} · <a href="#/novidades">novidades</a> · Os dados salvos em um módulo aparecem nos outros na hora. Tabelas de 2026: confira com a fonte oficial antes de usar em guia real.</footer>

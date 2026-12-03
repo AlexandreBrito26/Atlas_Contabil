@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { idbGet, idbSet, pedirPersistencia } from './idb'
 import { PLANOS, type Limites, type PlanoId } from './plano'
 import { holerite, round2, type Regime, type UF } from './tax'
 
@@ -173,25 +174,58 @@ export function apuracao(d: Dados, comp: string) {
   }
 }
 
-/* ---------------- Persistência e sincronização entre abas ---------------- */
+/* ---------------- Perfil ---------------- */
 
-const KEY = 'altus-contabil:dados:v1'
-/** Plano escolhido. Offline/simulado: sem cobrança real até ligar um provedor de pagamento. */
-const PLANO_KEY = 'altus-contabil:plano:v1'
+export interface Perfil {
+  nome: string; email: string; cargo: string; crc: string; telefone: string
+  /** Foto em data URL (redimensionada para 160px) ou vazio para usar as iniciais. */
+  foto: string
+  cor: string
+  /** Endereço do hub Altus para voltar ao catálogo de serviços. */
+  hubUrl: string
+}
+export const PERFIL_PADRAO: Perfil = {
+  nome: '', email: '', cargo: '', crc: '', telefone: '', foto: '', cor: '#0E8C9C', hubUrl: 'https://project-altus.vercel.app',
+}
+export const iniciais = (nome: string) =>
+  nome.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'
+
+/* ---------------- Persistência (IndexedDB) e sincronização entre abas ---------------- */
+
+const K_DADOS = 'dados'
+const K_PLANO = 'plano'
+const K_PERFIL = 'perfil'
+/** Chaves antigas (v0.1/v0.2 usavam localStorage). Migradas na primeira abertura. */
+const LEGADO_DADOS = 'altus-contabil:dados:v1'
+const LEGADO_PLANO = 'altus-contabil:plano:v1'
+const PING = 'altus-contabil:ping'
+
 const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `x${Date.now()}${Math.random().toString(36).slice(2)}`)
 export const novoId = uid
 
-function valido(x: unknown): x is Dados {
+export function valido(x: unknown): x is Dados {
   const d = x as Dados
   return !!d && d.versao === 1 && !!d.empresa && [d.funcionarios, d.folhas, d.notas, d.lancamentos].every(Array.isArray)
 }
-function ler(): Dados {
+const planoValido = (x: unknown): PlanoId => (x === 'pro' ? 'pro' : 'gratis')
+const perfilValido = (x: unknown): Perfil => (x && typeof x === 'object' ? { ...PERFIL_PADRAO, ...(x as Partial<Perfil>) } : PERFIL_PADRAO)
+
+async function migrarLegado() {
   try {
-    const raw = localStorage.getItem(KEY)
-    if (!raw) return EXEMPLO
-    const d: unknown = JSON.parse(raw)
-    return valido(d) ? d : EXEMPLO
-  } catch { return EXEMPLO }
+    const raw = localStorage.getItem(LEGADO_DADOS)
+    if (raw) {
+      const d: unknown = JSON.parse(raw)
+      if (valido(d) && !(await idbGet(K_DADOS))) await idbSet(K_DADOS, d)
+      localStorage.removeItem(LEGADO_DADOS)
+    }
+    const pl = localStorage.getItem(LEGADO_PLANO)
+    if (pl) { if (!(await idbGet(K_PLANO))) await idbSet(K_PLANO, planoValido(pl)); localStorage.removeItem(LEGADO_PLANO) }
+  } catch { /* sem localStorage: nada a migrar */ }
+}
+
+async function carregarTudo() {
+  const [d, pl, pf] = await Promise.all([idbGet<unknown>(K_DADOS), idbGet<unknown>(K_PLANO), idbGet<unknown>(K_PERFIL)])
+  return { dados: valido(d) ? d : EXEMPLO, plano: planoValido(pl), perfil: perfilValido(pf) }
 }
 
 interface Ctx {
@@ -203,55 +237,82 @@ interface Ctx {
   plano: PlanoId
   limites: Limites
   setPlano: (p: PlanoId) => void
+  perfil: Perfil
+  setPerfil: (p: Perfil) => void
+  salvando: boolean
 }
 const StoreCtx = createContext<Ctx | null>(null)
 
 /**
- * Uma fonte de dados só para DP, Contábil e Fiscal.
+ * Uma fonte de dados só para DP, Contábil e Fiscal, guardada no IndexedDB.
  * Salvou numa aba do sistema → aparece nas outras na hora.
- * Abriu em outra aba do navegador → sincroniza também (evento "storage" + BroadcastChannel).
+ * Abriu em outra aba do navegador → sincroniza também (BroadcastChannel, com "ping" no localStorage de reserva).
  */
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [dados, setDados] = useState<Dados>(ler)
+  const [pronto, setPronto] = useState(false)
+  const [dados, setDados] = useState<Dados>(EXEMPLO)
+  const [plano, setPlanoState] = useState<PlanoId>('gratis')
+  const [perfil, setPerfilState] = useState<Perfil>(PERFIL_PADRAO)
   const [competencia, setCompetencia] = useState(competenciaAtual)
+  const [salvando, setSalvando] = useState(false)
   const canal = useRef<BroadcastChannel | null>(null)
-  const [plano, setPlanoState] = useState<PlanoId>(() => {
-    try { return localStorage.getItem(PLANO_KEY) === 'pro' ? 'pro' : 'gratis' } catch { return 'gratis' }
-  })
-  const setPlano = useCallback((p: PlanoId) => {
-    setPlanoState(p)
-    try { localStorage.setItem(PLANO_KEY, p) } catch { /* ignora */ }
+  const pendentes = useRef(0)
+
+  const recarregar = useCallback(async () => {
+    const t = await carregarTudo()
+    setDados(t.dados); setPlanoState(t.plano); setPerfilState(t.perfil)
   }, [])
 
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === KEY) setDados(ler())
-      if (e.key === PLANO_KEY) setPlanoState(e.newValue === 'pro' ? 'pro' : 'gratis')
-    }
+    let vivo = true
+    void (async () => {
+      await migrarLegado()
+      const t = await carregarTudo()
+      if (!vivo) return
+      setDados(t.dados); setPlanoState(t.plano); setPerfilState(t.perfil); setPronto(true)
+      void pedirPersistencia()
+    })()
+    const onStorage = (e: StorageEvent) => { if (e.key === PING) void recarregar() }
     window.addEventListener('storage', onStorage)
     try {
       canal.current = new BroadcastChannel('altus-contabil')
-      canal.current.onmessage = () => setDados(ler())
-    } catch { /* navegador sem BroadcastChannel: o evento storage cobre */ }
-    return () => { window.removeEventListener('storage', onStorage); canal.current?.close() }
+      canal.current.onmessage = () => { void recarregar() }
+    } catch { /* sem BroadcastChannel: o ping no localStorage cobre */ }
+    return () => { vivo = false; window.removeEventListener('storage', onStorage); canal.current?.close() }
+  }, [recarregar])
+
+  const gravar = useCallback(async (key: string, value: unknown) => {
+    pendentes.current++; setSalvando(true)
+    try { await idbSet(key, value) } finally {
+      pendentes.current--; if (pendentes.current === 0) setSalvando(false)
+    }
+    try { canal.current?.postMessage(key) } catch { /* ignora */ }
+    try { localStorage.setItem(PING, String(Date.now())) } catch { /* ignora */ }
   }, [])
 
-  const salvar = useCallback((d: Dados) => {
-    try { localStorage.setItem(KEY, JSON.stringify(d)) } catch { /* sem espaço ou modo privado */ }
-    try { canal.current?.postMessage('mudou') } catch { /* ignora */ }
-  }, [])
-
+  // Grava fora do setState (StrictMode chama o updater duas vezes).
+  const ultimo = useRef(dados)
+  ultimo.current = dados
   const atualizar = useCallback((fn: (d: Dados) => Dados) => {
-    setDados((atual) => { const next = fn(atual); salvar(next); return next })
-  }, [salvar])
+    const next = fn(ultimo.current)
+    ultimo.current = next
+    setDados(next)
+    void gravar(K_DADOS, next)
+  }, [gravar])
 
   const substituir = useCallback((d: Dados) => {
     if (!valido(d)) return false
-    setDados(d); salvar(d); return true
-  }, [salvar])
+    ultimo.current = d; setDados(d); void gravar(K_DADOS, d); return true
+  }, [gravar])
 
-  const value = useMemo(() => ({ dados, competencia, setCompetencia, atualizar, substituir, plano, limites: PLANOS[plano].limites, setPlano }),
-    [dados, competencia, atualizar, substituir, plano, setPlano])
+  const setPlano = useCallback((p: PlanoId) => { setPlanoState(p); void gravar(K_PLANO, p) }, [gravar])
+  const setPerfil = useCallback((p: Perfil) => { setPerfilState(p); void gravar(K_PERFIL, p) }, [gravar])
+
+  const value = useMemo(() => ({
+    dados, competencia, setCompetencia, atualizar, substituir, plano, limites: PLANOS[plano].limites, setPlano, perfil, setPerfil, salvando,
+  }), [dados, competencia, atualizar, substituir, plano, setPlano, perfil, setPerfil, salvando])
+
+  if (!pronto) return <div className="loading">Carregando dados…</div>
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>
 }
 

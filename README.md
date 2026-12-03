@@ -56,6 +56,8 @@ src/lib/store.tsx  Dados compartilhados, plano de contas, integração DP/Fiscal
 src/tabs/          Uma tela por módulo
 ```
 
-Dados ficam no `localStorage` (offline). Para ligar um banco depois, troque `ler()`/`salvar()` em `store.tsx`.
+Dados ficam no **IndexedDB** do navegador (`src/lib/idb.ts`), com migração automática do localStorage das versões antigas. Para ligar um banco depois, troque `carregarTudo()` e `gravar()` em `store.tsx`.
+
+Abas extras: **Perfil** (`#/perfil`, foto, CRC, contato e link para o hub), **Planos** e **Novidades**.
 
 > Tabelas e alíquotas são de 2026 e servem como base. Confira com a fonte oficial antes de usar em guia real.

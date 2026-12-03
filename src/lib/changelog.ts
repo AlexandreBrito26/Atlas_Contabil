@@ -5,6 +5,18 @@ export interface Versao { versao: string; data: string; titulo: string; mudancas
 /** Changelog. Versão nova vai no TOPO. Use: novo, melhoria, correcao. */
 export const CHANGELOG: Versao[] = [
   {
+    versao: '0.3.0', data: '2026-12-03', titulo: 'Edição completa, perfil e IndexedDB',
+    mudancas: [
+      { tipo: 'novo', texto: 'Editar funcionários, notas fiscais e lançamentos manuais (antes só dava para excluir).' },
+      { tipo: 'novo', texto: 'Aba Perfil: nome, foto, cargo, CRC, contato e link para o hub Altus.' },
+      { tipo: 'novo', texto: 'Cartão de perfil com atalhos para o hub, e-mail e WhatsApp.' },
+      { tipo: 'melhoria', texto: 'Dados agora ficam no IndexedDB: mais espaço e mais rápido. Dados antigos são migrados sozinhos.' },
+      { tipo: 'melhoria', texto: 'Indicador "Salvando… / Salvo" no topo e uso de armazenamento no Perfil.' },
+      { tipo: 'melhoria', texto: 'Confirmação antes de excluir notas e lançamentos.' },
+      { tipo: 'melhoria', texto: 'Lançamentos automáticos do Contábil têm atalho para editar no DP ou no Fiscal.' },
+    ],
+  },
+  {
     versao: '0.2.0', data: '2026-12-03', titulo: 'Planos e novidades',
     mudancas: [
       { tipo: 'novo', texto: 'Planos Grátis e Pro, com página de comparação.' },

@@ -11,6 +11,7 @@ export function DP() {
   const [form, setForm] = useState(NOVO)
   const [erro, setErro] = useState('')
   const [aberto, setAberto] = useState<string | null>(null)
+  const [editId, setEditId] = useState<string | null>(null)
 
   const folhas = dados.folhas.filter((f) => f.competencia === competencia)
   const linhas = folhas.map((f) => ({ f, r: holeriteDe(dados, f) })).filter((x): x is { f: typeof x.f; r: NonNullable<typeof x.r> } => !!x.r)
@@ -20,12 +21,24 @@ export function DP() {
   const cadastrar = () => {
     if (form.nome.trim().length < 3) return setErro('Informe o nome completo.')
     if (form.salario <= 0) return setErro('Informe o salário.')
+    if (editId) {
+      setErro('')
+      atualizar((d) => ({ ...d, funcionarios: d.funcionarios.map((f) => (f.id === editId ? { ...f, ...form, nome: form.nome.trim() } : f)) }))
+      setEditId(null); setForm(NOVO)
+      return
+    }
     const bloq = checaLimite(limites.funcionarios, dados.funcionarios.length, 'funcionários')
     if (bloq) return setErro(bloq)
     setErro('')
     atualizar((d) => ({ ...d, funcionarios: [...d.funcionarios, { ...form, nome: form.nome.trim(), id: novoId() }] }))
     setForm(NOVO)
   }
+  const editar = (f: Funcionario) => {
+    const { id, ...resto } = f
+    setEditId(id); setForm(resto); setErro('')
+    document.getElementById('form-func')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+  const cancelar = () => { setEditId(null); setForm(NOVO); setErro('') }
   const gerarFolha = () => atualizar((d) => ({
     ...d, folhas: [...d.folhas, ...semFolha.map((f) => ({ id: novoId(), competencia, funcionarioId: f.id, extras: 0, outrosProventos: 0, outrosDescontos: 0 }))],
   }))
@@ -101,19 +114,21 @@ export function DP() {
                   <td><input className="cell" type="number" min={0} step={0.01} value={f.salario} onChange={(e) => setFunc(f.id, { salario: Math.max(0, +e.target.value || 0) })} /></td>
                   <td><input className="cell small" type="number" min={0} step={1} value={f.dependentes} onChange={(e) => setFunc(f.id, { dependentes: Math.max(0, Math.floor(+e.target.value || 0)) })} /></td>
                   <td><button className="link" onClick={() => setFunc(f.id, { ativo: !f.ativo })}>{f.ativo ? <Badge kind="good">Ativo</Badge> : <Badge kind="muted">Inativo</Badge>}</button></td>
-                  <td className="actions"><button className="link danger" onClick={() => excluirFunc(f.id)}>Excluir</button></td>
+                  <td className="actions"><button className="link" onClick={() => editar(f)}>Editar</button><button className="link danger" onClick={() => excluirFunc(f.id)}>Excluir</button></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="form-row">
+        {editId && <p className="editing">Editando funcionário. As folhas já lançadas são recalculadas com os novos dados.</p>}
+        <div className="form-row" id="form-func">
           <Text label="Nome" value={form.nome} onChange={(nome) => setForm({ ...form, nome })} />
           <Text label="Cargo" value={form.cargo} onChange={(cargo) => setForm({ ...form, cargo })} />
           <Text label="Admissão" type="date" value={form.admissao} onChange={(admissao) => setForm({ ...form, admissao })} />
           <Num label="Salário" value={form.salario} onChange={(salario) => setForm({ ...form, salario })} />
           <Num label="Dependentes (IR)" value={form.dependentes} step={1} onChange={(dependentes) => setForm({ ...form, dependentes: Math.floor(dependentes) })} />
-          <button className="btn primary" onClick={cadastrar}>Cadastrar</button>
+          <button className="btn primary" onClick={cadastrar}>{editId ? 'Salvar alterações' : 'Cadastrar'}</button>
+          {editId && <button className="btn" onClick={cancelar}>Cancelar</button>}
         </div>
         {erro && <p className="error">{erro}</p>}
         <p className="hint">Tabelas 2026: INSS progressivo até o teto de R$ 8.475,55; IRRF com isenção até R$ 5.000 (Lei 15.270/2025); dependente {brl(DEDUCAO_DEPENDENTE)}.</p>

@@ -13,6 +13,7 @@ export function Fiscal() {
   const [n, setN] = useState<NovaNota>(vazia)
   const [erro, setErro] = useState('')
   const [sub, setSub] = useState<'notas' | 'calc'>('notas')
+  const [editId, setEditId] = useState<string | null>(null)
 
   const a = apuracao(dados, competencia)
   const notas = dados.notas.filter((x) => naCompetencia(x.data, competencia)).sort((x, y) => x.data.localeCompare(y.data))
@@ -24,6 +25,12 @@ export function Fiscal() {
     if (!/^\d{4}$/.test(n.cfop)) return setErro('CFOP deve ter 4 dígitos.')
     const ok = n.tipo === 'saida' ? /^[567]/.test(n.cfop) : /^[123]/.test(n.cfop)
     if (!ok) return setErro(n.tipo === 'saida' ? 'CFOP de saída começa com 5, 6 ou 7.' : 'CFOP de entrada começa com 1, 2 ou 3.')
+    if (editId) {
+      setErro('')
+      atualizar((d) => ({ ...d, notas: d.notas.map((x) => (x.id === editId ? { ...n, id: editId, numero: n.numero.trim(), parceiro: n.parceiro.trim() || '—' } : x)) }))
+      setEditId(null); setN(vazia())
+      return
+    }
     const mesNota = n.data.slice(0, 7)
     const bloq = checaLimite(limites.notasPorMes, dados.notas.filter((x) => x.data.startsWith(mesNota)).length, 'notas por mês')
     if (bloq) return setErro(bloq)
@@ -31,7 +38,17 @@ export function Fiscal() {
     atualizar((d) => ({ ...d, notas: [...d.notas, { ...n, numero: n.numero.trim(), parceiro: n.parceiro.trim() || '—', id: novoId() }] }))
     setN({ ...vazia(), tipo: n.tipo, cfop: n.cfop })
   }
-  const excluir = (id: string) => atualizar((d) => ({ ...d, notas: d.notas.filter((x) => x.id !== id) }))
+  const excluir = (id: string) => {
+    if (!confirm('Excluir esta nota? Os lançamentos dela somem do Contábil.')) return
+    atualizar((d) => ({ ...d, notas: d.notas.filter((x) => x.id !== id) }))
+    if (editId === id) { setEditId(null); setN(vazia()) }
+  }
+  const editar = (x: Nota) => {
+    const { id, ...resto } = x
+    setEditId(id); setN(resto); setErro('')
+    document.getElementById('form-nota')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+  const cancelar = () => { setEditId(null); setN(vazia()); setErro('') }
 
   const guias = [
     { nome: 'ICMS', valor: a.icmsRecolher, origem: 'Fiscal' },
@@ -58,7 +75,8 @@ export function Fiscal() {
 
       {sub === 'calc' ? <IcmsCalc /> : <>
         <Card title={`Notas fiscais · ${competencia}`}>
-          <div className="form-row">
+          {editId && <p className="editing">Editando a nota {n.numero}. Contábil e IBS/CBS são atualizados ao salvar.</p>}
+          <div className="form-row" id="form-nota">
             <label className="field"><span>Tipo</span>
               <select value={n.tipo} onChange={(e) => { const tipo = e.target.value as Nota['tipo']; setN({ ...n, tipo, cfop: tipo === 'saida' ? '5102' : '1102' }) }}>
                 <option value="saida">Saída (venda)</option><option value="entrada">Entrada (compra)</option>
@@ -71,7 +89,8 @@ export function Fiscal() {
             <Num label="ICMS" suffix="%" value={n.aliqIcms} onChange={(aliqIcms) => setN({ ...n, aliqIcms })} />
             <Num label="PIS" suffix="%" value={n.aliqPis} onChange={(aliqPis) => setN({ ...n, aliqPis })} />
             <Num label="COFINS" suffix="%" value={n.aliqCofins} onChange={(aliqCofins) => setN({ ...n, aliqCofins })} />
-            <button className="btn primary" onClick={salvar}>Lançar nota</button>
+            <button className="btn primary" onClick={salvar}>{editId ? 'Salvar alterações' : 'Lançar nota'}</button>
+            {editId && <button className="btn" onClick={cancelar}>Cancelar</button>}
           </div>
           {erro && <p className="error">{erro}</p>}
           <div className="table-wrap">
@@ -85,7 +104,7 @@ export function Fiscal() {
                     <td>{x.numero}</td><td>{x.parceiro}</td><td>{x.cfop}</td>
                     <td className="r">{brl(x.valor)}</td><td className="r">{brl(round2(x.valor * x.aliqIcms / 100))}</td>
                     <td className="r">{brl(round2(x.valor * (x.aliqPis + x.aliqCofins) / 100))}</td>
-                    <td className="actions"><button className="link danger" onClick={() => excluir(x.id)}>Excluir</button></td>
+                    <td className="actions"><button className="link" onClick={() => editar(x)}>Editar</button><button className="link danger" onClick={() => excluir(x.id)}>Excluir</button></td>
                   </tr>
                 ))}
                 {!notas.length && <tr><td colSpan={9} className="muted">Nenhuma nota nesta competência.</td></tr>}
