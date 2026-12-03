@@ -1,0 +1,100 @@
+:root{
+  --bg:#F3F5F4;--surface:#fff;--fg:#0F1C26;--muted:#52646F;--line:#D5DCDD;
+  --accent:#0E8C9C;--accent-fg:#fff;--good:#1E8E5A;--warn:#B7791F;--bad:#C0392B;
+  --dp:#7A4FD6;--contabil:#0E8C9C;--fiscal:#C2410C;--reforma:#1E8E5A;
+  --f-display:'Bricolage Grotesque','Inter',system-ui,sans-serif;--f-body:'Inter',system-ui,sans-serif;--f-mono:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0B141B;--surface:#12202A;--fg:#E7EEF0;--muted:#93A5AE;--line:#223540;--accent:#3CC3D3;--accent-fg:#06222A;
+  --good:#4BC98C;--warn:#E6B04F;--bad:#F07167;--dp:#A98BFA;--contabil:#3CC3D3;--fiscal:#FB923C;--reforma:#4BC98C;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+h3,h4{font-family:var(--f-display);margin:0}
+.app{max-width:1200px;margin:0 auto;padding:0 20px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 0}
+.brand{display:flex;gap:12px;align-items:center}
+.brand b{font:800 1.25rem/1.1 var(--f-display);display:block}
+.brand small{color:var(--muted)}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font:800 1.2rem var(--f-display)}
+.comp{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted)}
+input,select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:10}
+.tabbtn{display:flex;align-items:center;border-bottom:3px solid transparent;--c:var(--accent)}
+.tabbtn.dp{--c:var(--dp)}.tabbtn.contabil{--c:var(--contabil)}.tabbtn.fiscal{--c:var(--fiscal)}.tabbtn.reforma{--c:var(--reforma)}
+.tabbtn a{text-decoration:none;color:var(--muted);padding:12px 6px 12px 14px;font-weight:600;white-space:nowrap}
+.tabbtn a.newtab{padding:12px 10px 12px 2px;font-size:.8rem;opacity:.5}
+.tabbtn a.newtab:hover{opacity:1}
+.tabbtn.on{border-color:var(--c)}.tabbtn.on a{color:var(--fg)}
+.tab{display:flex;flex-direction:column;gap:18px;padding-top:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.stat span{font-size:.8rem;color:var(--muted)}
+.stat b{font:700 1.4rem/1.2 var(--f-display);font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:.78rem}
+.stat.good b{color:var(--good)}.stat.bad b{color:var(--bad)}.stat.warn b{color:var(--warn)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card>header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.card h3{font-size:1.1rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.table-wrap{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+th{text-align:left;font:500 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td small{display:block;color:var(--muted);font-size:.75rem}
+tfoot td{font-weight:700;border-bottom:0}
+.r{text-align:right;white-space:nowrap}
+.actions{white-space:nowrap;text-align:right}
+.cell{width:110px;padding:5px 8px}.cell.small{width:64px}
+tr.detail td{background:var(--bg)}
+.holerite{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:6px}
+.holerite h4{font-size:.9rem;margin-bottom:6px}
+.holerite p{margin:2px 0;display:flex;justify-content:space-between;gap:10px;font-size:.85rem;color:var(--muted)}
+.holerite p b{color:var(--fg)}
+.form-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}
+.form-row .field{flex:1 1 130px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
+.num{display:flex;align-items:center;position:relative}
+.num input{width:100%}
+.num em{position:absolute;right:10px;font-style:normal;color:var(--muted);pointer-events:none}
+.btn{font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.danger{color:var(--bad);border-color:currentColor}
+.btn:hover{filter:brightness(1.07)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.link{background:none;border:0;padding:2px 6px;color:var(--accent);cursor:pointer;font:inherit;font-size:.85rem}
+.link.danger{color:var(--bad)}
+.error{color:var(--bad);font-size:.88rem;margin:8px 0 0}
+.hint{color:var(--muted);font-size:.82rem;margin:12px 0 0}
+.muted{color:var(--muted)}
+.badge{display:inline-block;font:600 .7rem/1 var(--f-mono);text-transform:uppercase;letter-spacing:.05em;padding:4px 7px;border-radius:999px;border:1px solid currentColor}
+.badge.good{color:var(--good)}.badge.muted{color:var(--muted)}.badge.dp{color:var(--dp)}.badge.fiscal{color:var(--fiscal)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:.82rem;background:var(--surface);color:var(--muted);border:0;padding:7px 11px;cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--accent-fg)}
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.check{display:flex;gap:6px;align-items:center;font-size:.88rem;color:var(--muted)}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0}
+.subtabs{display:flex;gap:6px}
+.subtabs button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:7px 14px;cursor:pointer}
+.subtabs button.on{background:var(--fiscal);border-color:var(--fiscal);color:#fff}
+.calc{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:20px}
+@media (max-width:800px){.calc{grid-template-columns:1fr}}
+.calc-out{background:var(--bg);border-radius:10px;padding:16px}
+.mono{font:500 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.dre{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:0;font-variant-numeric:tabular-nums}
+.dre dt{color:var(--muted)}.dre dd{margin:0;text-align:right}
+.dre .sum{color:var(--fg);font-weight:700;border-top:1px solid var(--line);padding-top:6px}
+.dre .good{color:var(--good)}.dre .bad{color:var(--bad)}
+.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.module{font:inherit;text-align:left;cursor:pointer;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;--c:var(--accent)}
+.module.dp{--c:var(--dp)}.module.contabil{--c:var(--contabil)}.module.fiscal{--c:var(--fiscal)}.module.reforma{--c:var(--reforma)}
+.module b{font:700 1.1rem var(--f-display)}.module span{color:var(--muted);font-size:.85rem}
+.module em{font-style:normal;color:var(--c);font-weight:600;font-size:.85rem;margin-top:auto}
+.module:hover{border-color:var(--c)}
+.presets{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.timeline b{color:var(--reforma)}
+footer{margin-top:30px;color:var(--muted);font-size:.8rem;text-align:center}
