@@ -5,6 +5,15 @@ export interface Versao { versao: string; data: string; titulo: string; mudancas
 /** Changelog. Versão nova vai no TOPO. Use: novo, melhoria, correcao. */
 export const CHANGELOG: Versao[] = [
   {
+    versao: '0.4.0', data: '2026-12-03', titulo: 'Temas',
+    mudancas: [
+      { tipo: 'novo', texto: 'Paleta Titã (a mesma do Altus) como tema padrão.' },
+      { tipo: 'novo', texto: 'Seletor de tema no topo e no Perfil: Titã, Oceano, Floresta, Ametista, Brasa e Grafite.' },
+      { tipo: 'novo', texto: 'Modo claro, escuro ou seguindo o sistema, para qualquer tema.' },
+      { tipo: 'melhoria', texto: 'O tema escolhido abre direto, sem piscar, e sincroniza entre abas.' },
+    ],
+  },
+  {
     versao: '0.3.0', data: '2026-12-03', titulo: 'Edição completa, perfil e IndexedDB',
     mudancas: [
       { tipo: 'novo', texto: 'Editar funcionários, notas fiscais e lançamentos manuais (antes só dava para excluir).' },

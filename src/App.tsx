@@ -10,6 +10,7 @@ import { Planos } from './tabs/Planos'
 import { Novidades } from './tabs/Novidades'
 import { Perfil } from './tabs/Perfil'
 import { Avatar } from './lib/Avatar'
+import { ThemePicker } from './lib/ThemePicker'
 import { PLANOS } from './lib/plano'
 import { VERSAO_ATUAL } from './lib/changelog'
 
@@ -58,6 +59,7 @@ function Shell() {
           <span>Competência</span>
           <input type="month" value={competencia} onChange={(e) => e.target.value && setCompetencia(e.target.value)} />
         </label>
+        <ThemePicker />
         <a href="#/perfil" className="me" title="Perfil"><Avatar perfil={perfil} size={34} /><span>{perfil.nome.split(' ')[0] || 'Perfil'}</span></a>
         </div>
       </header>

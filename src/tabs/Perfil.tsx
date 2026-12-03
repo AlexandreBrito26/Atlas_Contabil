@@ -5,8 +5,9 @@ import { PLANOS } from '../lib/plano'
 import { PERFIL_PADRAO, useStore, type Perfil as P } from '../lib/store'
 import { REGIME_LABEL } from '../lib/tax'
 import { Card, Text } from '../lib/ui'
+import { ThemePicker } from '../lib/ThemePicker'
 
-const CORES = ['#0E8C9C', '#7A4FD6', '#C2410C', '#1E8E5A', '#D64545', '#334155', '#B7791F']
+const CORES = ['#C8893A', '#0E8C9C', '#7A4FD6', '#C2410C', '#1E8E5A', '#D64545', '#334155', '#B7791F']
 const mb = (b: number) => `${(b / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`
 
 /** Reduz a foto para 160×160 (recorte quadrado) e devolve data URL JPEG. */
@@ -100,6 +101,9 @@ export function Perfil() {
               {perfil.email && <a className="btn" href={`mailto:${perfil.email}`}>E-mail</a>}
               {perfil.telefone.replace(/\D/g, '').length >= 10 && <a className="btn" href={`https://wa.me/55${perfil.telefone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>}
             </div>
+          </Card>
+          <Card title="Aparência">
+            <ThemePicker inline />
           </Card>
           <Card title="Armazenamento">
             <p className="muted">Os dados ficam no <b>IndexedDB</b> deste navegador {salvando ? '(salvando…)' : '(salvo)'}.</p>

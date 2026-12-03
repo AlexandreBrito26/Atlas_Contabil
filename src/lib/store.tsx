@@ -185,7 +185,7 @@ export interface Perfil {
   hubUrl: string
 }
 export const PERFIL_PADRAO: Perfil = {
-  nome: '', email: '', cargo: '', crc: '', telefone: '', foto: '', cor: '#0E8C9C', hubUrl: 'https://project-altus.vercel.app',
+  nome: '', email: '', cargo: '', crc: '', telefone: '', foto: '', cor: '#C8893A', hubUrl: 'https://project-altus.vercel.app',
 }
 export const iniciais = (nome: string) =>
   nome.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?'
