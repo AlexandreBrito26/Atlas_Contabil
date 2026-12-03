@@ -11,6 +11,7 @@ export const CHANGELOG: Versao[] = [
       { tipo: 'novo', texto: 'Seletor de tema no topo e no Perfil: Titã, Oceano, Floresta, Ametista, Brasa e Grafite.' },
       { tipo: 'novo', texto: 'Modo claro, escuro ou seguindo o sistema, para qualquer tema.' },
       { tipo: 'melhoria', texto: 'O tema escolhido abre direto, sem piscar, e sincroniza entre abas.' },
+      { tipo: 'novo', texto: 'Ícone próprio do app (globo com barras sobre o arco de bronze), com instalação no celular.' },
     ],
   },
   {

@@ -1,4 +1,4 @@
-# Altus Contábil
+# Atlas Contábil
 
 🌐 **No ar:** https://atlas-contabil.vercel.app
 

@@ -48,8 +48,8 @@ function Shell() {
     <div className="app">
       <header className="top">
         <div className="brand">
-          <a className="logo" href={perfil.hubUrl} target="_blank" rel="noopener noreferrer" title="Voltar ao hub Altus">A</a>
-          <div><b>Altus Contábil</b><small>{dados.empresa.razao} · {REGIME_LABEL[dados.empresa.regime]}</small></div>
+          <a className="logo" href={perfil.hubUrl} target="_blank" rel="noopener noreferrer" title="Voltar ao hub Altus"><img src="/favicon.svg" alt="" width="40" height="40" /></a>
+          <div><b>Atlas Contábil</b><small>{dados.empresa.razao} · {REGIME_LABEL[dados.empresa.regime]}</small></div>
         </div>
         <div className="top-right">
         <span className={`save ${salvando ? 'on' : ''}`} aria-live="polite">{salvando ? 'Salvando…' : 'Salvo'}</span>
@@ -84,7 +84,7 @@ function Shell() {
         {tab === 'perfil' && <Perfil />}
       </main>
 
-      <footer>Altus Contábil v{VERSAO_ATUAL} · <a href="#/novidades">novidades</a> · Os dados salvos em um módulo aparecem nos outros na hora. Tabelas de 2026: confira com a fonte oficial antes de usar em guia real.</footer>
+      <footer>Atlas Contábil v{VERSAO_ATUAL} · <a href="#/novidades">novidades</a> · Os dados salvos em um módulo aparecem nos outros na hora. Tabelas de 2026: confira com a fonte oficial antes de usar em guia real.</footer>
     </div>
   )
 }
