@@ -4,7 +4,7 @@ import { brl, REGIME_LABEL, UFS, type Regime, type UF } from '../lib/tax'
 import { Card, Select, Stat, Text } from '../lib/ui'
 
 export function Painel({ ir }: { ir: (t: 'dp' | 'contabil' | 'fiscal' | 'reforma') => void }) {
-  const { dados, competencia, atualizar, substituir } = useStore()
+  const { dados, competencia, atualizar, substituir, limites } = useStore()
   const [msg, setMsg] = useState('')
   const file = useRef<HTMLInputElement>(null)
   const a = apuracao(dados, competencia)
@@ -66,12 +66,13 @@ export function Painel({ ir }: { ir: (t: 'dp' | 'contabil' | 'fiscal' | 'reforma
         <Card title="Dados e backup">
           <p className="muted">Tudo fica salvo neste navegador e sincroniza entre as abas abertas do sistema.</p>
           <div className="btns">
-            <button className="btn" onClick={exportar}>Exportar backup</button>
-            <button className="btn" onClick={() => file.current?.click()}>Importar backup</button>
+            <button className="btn" disabled={!limites.backup} onClick={exportar}>Exportar backup</button>
+            <button className="btn" disabled={!limites.backup} onClick={() => file.current?.click()}>Importar backup</button>
             <input ref={file} type="file" accept="application/json" hidden onChange={(ev) => { void importar(ev.target.files?.[0]); ev.target.value = '' }} />
             <button className="btn" onClick={() => limpar(true)}>Carregar exemplo</button>
             <button className="btn danger" onClick={() => limpar(false)}>Apagar tudo</button>
           </div>
+          {!limites.backup && <p className="hint">Backup faz parte do plano <a href="#/planos">Pro</a>.</p>}
           {msg && <p className="hint">{msg}</p>}
         </Card>
       </div>

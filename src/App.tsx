@@ -6,6 +6,10 @@ import { DP } from './tabs/DP'
 import { Fiscal } from './tabs/Fiscal'
 import { Painel } from './tabs/Painel'
 import { Reforma } from './tabs/Reforma'
+import { Planos } from './tabs/Planos'
+import { Novidades } from './tabs/Novidades'
+import { PLANOS } from './lib/plano'
+import { VERSAO_ATUAL } from './lib/changelog'
 
 const TABS = [
   { id: 'painel', nome: 'Painel' },
@@ -13,7 +17,10 @@ const TABS = [
   { id: 'contabil', nome: 'Contábil' },
   { id: 'fiscal', nome: 'Fiscal' },
   { id: 'reforma', nome: 'IBS / CBS' },
+  { id: 'planos', nome: 'Planos' },
+  { id: 'novidades', nome: 'Novidades' },
 ] as const
+const SEM_NOVA_ABA = ['painel', 'planos', 'novidades']
 type Tab = (typeof TABS)[number]['id']
 
 const lerTab = (): Tab => {
@@ -23,7 +30,7 @@ const lerTab = (): Tab => {
 
 /** Troca de aba sem recarregar: o endereço muda (#/dp, #/fiscal…), então dá para abrir cada módulo numa aba do navegador. */
 function Shell() {
-  const { dados, competencia, setCompetencia } = useStore()
+  const { dados, competencia, setCompetencia, plano } = useStore()
   const [tab, setTab] = useState<Tab>(lerTab)
 
   useEffect(() => {
@@ -40,17 +47,21 @@ function Shell() {
           <span className="logo">A</span>
           <div><b>Altus Contábil</b><small>{dados.empresa.razao} · {REGIME_LABEL[dados.empresa.regime]}</small></div>
         </div>
+        <div className="top-right">
+        <a href="#/planos" className={`plan-pill ${plano}`}>{PLANOS[plano].nome}</a>
+        <a href="#/novidades" className="ver">v{VERSAO_ATUAL}</a>
         <label className="comp">
           <span>Competência</span>
           <input type="month" value={competencia} onChange={(e) => e.target.value && setCompetencia(e.target.value)} />
         </label>
+        </div>
       </header>
 
       <nav className="tabs" role="tablist">
         {TABS.map((t) => (
           <div key={t.id} className={`tabbtn ${t.id}${tab === t.id ? ' on' : ''}`}>
             <a href={`#/${t.id}`} role="tab" aria-selected={tab === t.id} onClick={(e) => { e.preventDefault(); ir(t.id) }}>{t.nome}</a>
-            {t.id !== 'painel' && <a className="newtab" href={`#/${t.id}`} target="_blank" rel="noopener" title={`Abrir ${t.nome} em outra aba do navegador`} aria-label={`Abrir ${t.nome} em outra aba`}>↗</a>}
+            {!SEM_NOVA_ABA.includes(t.id) && <a className="newtab" href={`#/${t.id}`} target="_blank" rel="noopener" title={`Abrir ${t.nome} em outra aba do navegador`} aria-label={`Abrir ${t.nome} em outra aba`}>↗</a>}
           </div>
         ))}
       </nav>
@@ -61,9 +72,11 @@ function Shell() {
         {tab === 'contabil' && <Contabil />}
         {tab === 'fiscal' && <Fiscal />}
         {tab === 'reforma' && <Reforma />}
+        {tab === 'planos' && <Planos />}
+        {tab === 'novidades' && <Novidades />}
       </main>
 
-      <footer>Os dados salvos em um módulo aparecem nos outros na hora. Tabelas de 2026: confira com a fonte oficial antes de usar em guia real.</footer>
+      <footer>Altus Contábil v{VERSAO_ATUAL} · <a href="#/novidades">novidades</a> · Os dados salvos em um módulo aparecem nos outros na hora. Tabelas de 2026: confira com a fonte oficial antes de usar em guia real.</footer>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { apuracao, naCompetencia, novoId, useStore, type Nota } from '../lib/store'
+import { checaLimite } from '../lib/plano'
 import { brl, round2 } from '../lib/tax'
 import { Badge, Card, Num, Stat, Text } from '../lib/ui'
 import { IcmsCalc } from './IcmsCalc'
@@ -7,7 +8,7 @@ import { IcmsCalc } from './IcmsCalc'
 type NovaNota = Omit<Nota, 'id'>
 
 export function Fiscal() {
-  const { dados, competencia, atualizar } = useStore()
+  const { dados, competencia, atualizar, limites } = useStore()
   const vazia = (): NovaNota => ({ tipo: 'saida', numero: '', data: `${competencia}-01`, parceiro: '', cfop: '5102', valor: 0, aliqIcms: 18, aliqPis: dados.empresa.regime === 'real' ? 1.65 : 0.65, aliqCofins: dados.empresa.regime === 'real' ? 7.6 : 3 })
   const [n, setN] = useState<NovaNota>(vazia)
   const [erro, setErro] = useState('')
@@ -23,6 +24,9 @@ export function Fiscal() {
     if (!/^\d{4}$/.test(n.cfop)) return setErro('CFOP deve ter 4 dígitos.')
     const ok = n.tipo === 'saida' ? /^[567]/.test(n.cfop) : /^[123]/.test(n.cfop)
     if (!ok) return setErro(n.tipo === 'saida' ? 'CFOP de saída começa com 5, 6 ou 7.' : 'CFOP de entrada começa com 1, 2 ou 3.')
+    const mesNota = n.data.slice(0, 7)
+    const bloq = checaLimite(limites.notasPorMes, dados.notas.filter((x) => x.data.startsWith(mesNota)).length, 'notas por mês')
+    if (bloq) return setErro(bloq)
     setErro('')
     atualizar((d) => ({ ...d, notas: [...d.notas, { ...n, numero: n.numero.trim(), parceiro: n.parceiro.trim() || '—', id: novoId() }] }))
     setN({ ...vazia(), tipo: n.tipo, cfop: n.cfop })

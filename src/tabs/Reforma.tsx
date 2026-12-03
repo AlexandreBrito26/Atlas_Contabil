@@ -2,9 +2,16 @@ import { useState } from 'react'
 import { naCompetencia, useStore } from '../lib/store'
 import { brl, calcIbsCbs, CRONOGRAMA, pct, REFORMA_2026, REFORMA_REFERENCIA, round2 } from '../lib/tax'
 import { Card, Num, Stat } from '../lib/ui'
+import { Bloqueado } from '../lib/Bloqueado'
 
 /** IBS e CBS separados, lendo as notas do Fiscal. 2026 é teste; a simulação mostra o regime cheio. */
 export function Reforma() {
+  const { limites } = useStore()
+  if (!limites.reforma) return <div className="tab"><Bloqueado oque="A apuração de IBS/CBS" /></div>
+  return <ReformaPro />
+}
+
+function ReformaPro() {
   const { dados, competencia } = useStore()
   const [aliq, setAliq] = useState(REFORMA_REFERENCIA)
   const [reducao, setReducao] = useState(0)

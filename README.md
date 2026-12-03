@@ -24,6 +24,22 @@ Sistema integrado de **DP**, **Contábil**, **Fiscal** e **IBS/CBS**, num site s
 | Fiscal | Notas de entrada/saída, apuração de ICMS e PIS/COFINS, guias do mês e **calculadora de ICMS** (interestadual, DIFAL, FCP, redução de base, ST com MVA ajustada) |
 | IBS / CBS | Apuração separada de CBS e IBS a partir das notas, teste 2026 (0,9% + 0,1%), simulação do regime cheio e cronograma |
 
+## Planos
+
+| | Grátis | Pro (R$ 49,90/mês, exemplo) |
+|---|---|---|
+| Funcionários | 3 | Ilimitado |
+| Notas por mês | 10 | Ilimitado |
+| Lançamentos manuais | 20 | Ilimitado |
+| Calculadora de ICMS | Básica | Completa (DIFAL, FCP, ST, redução) |
+| IBS/CBS, DRE, backup | — | ✓ |
+
+Limites ficam em `src/lib/plano.ts`. A assinatura é simulada (sem cobrança) até ligar um provedor de pagamento.
+
+## Changelog
+
+Página `#/novidades` no sistema. Para publicar uma versão nova, adicione um item no **topo** de `src/lib/changelog.ts` (tipos: `novo`, `melhoria`, `correcao`). A versão aparece no topo e no rodapé.
+
 ## Rodar
 
 ```bash

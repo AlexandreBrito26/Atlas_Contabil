@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { PLANOS, type Limites, type PlanoId } from './plano'
 import { holerite, round2, type Regime, type UF } from './tax'
 
 /* ---------------- Tipos ---------------- */
@@ -175,6 +176,8 @@ export function apuracao(d: Dados, comp: string) {
 /* ---------------- Persistência e sincronização entre abas ---------------- */
 
 const KEY = 'altus-contabil:dados:v1'
+/** Plano escolhido. Offline/simulado: sem cobrança real até ligar um provedor de pagamento. */
+const PLANO_KEY = 'altus-contabil:plano:v1'
 const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `x${Date.now()}${Math.random().toString(36).slice(2)}`)
 export const novoId = uid
 
@@ -197,6 +200,9 @@ interface Ctx {
   setCompetencia: (c: string) => void
   atualizar: (fn: (d: Dados) => Dados) => void
   substituir: (d: Dados) => boolean
+  plano: PlanoId
+  limites: Limites
+  setPlano: (p: PlanoId) => void
 }
 const StoreCtx = createContext<Ctx | null>(null)
 
@@ -209,9 +215,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [dados, setDados] = useState<Dados>(ler)
   const [competencia, setCompetencia] = useState(competenciaAtual)
   const canal = useRef<BroadcastChannel | null>(null)
+  const [plano, setPlanoState] = useState<PlanoId>(() => {
+    try { return localStorage.getItem(PLANO_KEY) === 'pro' ? 'pro' : 'gratis' } catch { return 'gratis' }
+  })
+  const setPlano = useCallback((p: PlanoId) => {
+    setPlanoState(p)
+    try { localStorage.setItem(PLANO_KEY, p) } catch { /* ignora */ }
+  }, [])
 
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => { if (e.key === KEY) setDados(ler()) }
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === KEY) setDados(ler())
+      if (e.key === PLANO_KEY) setPlanoState(e.newValue === 'pro' ? 'pro' : 'gratis')
+    }
     window.addEventListener('storage', onStorage)
     try {
       canal.current = new BroadcastChannel('altus-contabil')
@@ -234,7 +250,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setDados(d); salvar(d); return true
   }, [salvar])
 
-  const value = useMemo(() => ({ dados, competencia, setCompetencia, atualizar, substituir }), [dados, competencia, atualizar, substituir])
+  const value = useMemo(() => ({ dados, competencia, setCompetencia, atualizar, substituir, plano, limites: PLANOS[plano].limites, setPlano }),
+    [dados, competencia, atualizar, substituir, plano, setPlano])
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>
 }
 

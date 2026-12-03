@@ -1,12 +1,14 @@
 import { Fragment, useMemo, useState } from 'react'
 import { balancete, CONTAS, contaGrupo, contaNome, naCompetencia, novoId, razao, useStore, type Origem } from '../lib/store'
+import { checaLimite } from '../lib/plano'
 import { brl, round2 } from '../lib/tax'
+import { Bloqueado } from '../lib/Bloqueado'
 import { Badge, Card, Num, Stat, Text } from '../lib/ui'
 
 const ORIGEM_KIND: Record<Origem, string> = { Manual: 'muted', DP: 'dp', Fiscal: 'fiscal' }
 
 export function Contabil() {
-  const { dados, competencia, atualizar } = useStore()
+  const { dados, competencia, atualizar, limites } = useStore()
   const [filtro, setFiltro] = useState<'todos' | Origem>('todos')
   const [soMes, setSoMes] = useState(true)
   const [f, setF] = useState({ data: `${competencia}-01`, historico: '', debito: '5.2.01', credito: '1.1.01', valor: 0 })
@@ -30,6 +32,8 @@ export function Contabil() {
     if (f.historico.trim().length < 3) return setErro('Escreva um histórico.')
     if (f.valor <= 0) return setErro('Informe o valor.')
     if (f.debito === f.credito) return setErro('Débito e crédito precisam ser contas diferentes.')
+    const bloq = checaLimite(limites.lancamentosManuais, dados.lancamentos.length, 'lançamentos manuais')
+    if (bloq) return setErro(bloq)
     setErro('')
     atualizar((d) => ({ ...d, lancamentos: [...d.lancamentos, { ...f, historico: f.historico.trim(), id: novoId() }] }))
     setF({ ...f, historico: '', valor: 0 })
@@ -98,6 +102,7 @@ export function Contabil() {
           </div>
         </Card>
         <Card title="DRE simplificada">
+          {!limites.dre ? <Bloqueado oque="A DRE" /> : <>
           <dl className="dre">
             <dt>Receita bruta</dt><dd>{brl(receitaBruta)}</dd>
             {bal.filter((c) => c.cod.startsWith('4.2')).map((c) => <Fragment key={c.cod}><dt>{c.nome}</dt><dd>{brl(c.saldo)}</dd></Fragment>)}
@@ -106,6 +111,7 @@ export function Contabil() {
             <dt className="sum">Resultado do período</dt><dd className={`sum ${resultado >= 0 ? 'good' : 'bad'}`}>{brl(resultado)}</dd>
           </dl>
           <p className="hint">Antes de IRPJ e CSLL.</p>
+          </>}
         </Card>
       </div>
     </div>

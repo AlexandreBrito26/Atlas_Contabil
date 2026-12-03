@@ -1,12 +1,13 @@
 import { Fragment, useState } from 'react'
 import { holeriteDe, novoId, useStore, type Funcionario } from '../lib/store'
+import { checaLimite } from '../lib/plano'
 import { brl, DEDUCAO_DEPENDENTE, pct } from '../lib/tax'
 import { Badge, Card, Num, Stat, Text } from '../lib/ui'
 
 const NOVO: Omit<Funcionario, 'id'> = { nome: '', cargo: '', admissao: new Date().toISOString().slice(0, 10), salario: 0, dependentes: 0, ativo: true }
 
 export function DP() {
-  const { dados, competencia, atualizar } = useStore()
+  const { dados, competencia, atualizar, limites } = useStore()
   const [form, setForm] = useState(NOVO)
   const [erro, setErro] = useState('')
   const [aberto, setAberto] = useState<string | null>(null)
@@ -19,6 +20,8 @@ export function DP() {
   const cadastrar = () => {
     if (form.nome.trim().length < 3) return setErro('Informe o nome completo.')
     if (form.salario <= 0) return setErro('Informe o salário.')
+    const bloq = checaLimite(limites.funcionarios, dados.funcionarios.length, 'funcionários')
+    if (bloq) return setErro(bloq)
     setErro('')
     atualizar((d) => ({ ...d, funcionarios: [...d.funcionarios, { ...form, nome: form.nome.trim(), id: novoId() }] }))
     setForm(NOVO)
